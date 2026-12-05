@@ -4,53 +4,337 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Лист до Святого Миколая</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✉️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Lora:ital@1&display=swap" rel="stylesheet">
 <style>
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
-         background:linear-gradient(#0b1d3a,#1b3a6b); font-family:Georgia,serif; color:#fff; }
-  .card { background:#fff1; backdrop-filter:blur(6px); padding:24px; border-radius:16px;
-          width:min(92vw,480px); box-shadow:0 10px 40px #0006; text-align:center; }
-  textarea { width:100%; height:220px; border-radius:10px; border:0; padding:12px;
-             font:16px Georgia,serif; box-sizing:border-box; resize:vertical; }
-  button { margin-top:14px; padding:12px 28px; border:0; border-radius:999px;
-           background:#e63946; color:#fff; font-size:17px; cursor:pointer; }
-  button:disabled { opacity:.6; }
-  #status { margin-top:12px; min-height:1.4em; }
+  :root {
+    --glow: #ffd98a; --paper: #f4f8ff; --rule: rgba(80,115,175,.28);
+    --margin: rgba(214,69,80,.55); --ink: #1d2a55;
+    --wax: #b3202f; --wax-dark: #6e0f1b; --line: 36px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 28px 16px 40px; color: #e9eeff; overflow-x: hidden;
+    font-family: "Lora", Georgia, serif;
+    background: linear-gradient(180deg, #070d26 0%, #141b4a 45%, #33295d 80%, #4d3a70 100%) fixed;
+  }
+
+  /* ---------- background ---------- */
+  .aurora {
+    position: fixed; left: -10vw; top: -12vh; width: 120vw; height: 65vh; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 28% 45%, rgba(60,220,190,.20), transparent 55%),
+      radial-gradient(ellipse at 72% 35%, rgba(150,110,255,.24), transparent 55%);
+    filter: blur(38px); animation: drift 22s ease-in-out infinite alternate;
+  }
+  @keyframes drift { from { transform: translateX(-4vw) scale(1); } to { transform: translateX(4vw) scale(1.08); } }
+  .moon {
+    position: fixed; top: 6vh; right: 9vw; z-index: 0; pointer-events: none;
+    width: clamp(70px, 9vw, 120px); aspect-ratio: 1; border-radius: 50%;
+    background:
+      radial-gradient(circle at 62% 30%, rgba(190,170,120,.35) 0 9%, transparent 10%),
+      radial-gradient(circle at 35% 60%, rgba(190,170,120,.3) 0 12%, transparent 13%),
+      radial-gradient(circle at 70% 72%, rgba(190,170,120,.25) 0 7%, transparent 8%),
+      radial-gradient(circle at 38% 32%, #fffbea, #f3e3b5);
+    box-shadow: 0 0 50px 16px rgba(255,236,170,.35), 0 0 170px 70px rgba(255,236,170,.14);
+  }
+  .land { position: fixed; left: 0; bottom: 0; width: 100%; height: 40vh; min-height: 230px; z-index: 0; pointer-events: none; }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+  main { position: relative; z-index: 2; width: min(94vw, 560px); }
+  .hint { text-align: center; font-style: italic; font-size: 17px; margin: 0 0 22px; color: #c9d4ff; transition: opacity .5s; }
+  .sent-state .hint { opacity: 0; }
+
+  /* ---------- letter ---------- */
+  .paper {
+    position: relative; background: var(--paper); border-radius: 6px;
+    padding: 30px 28px 78px 64px; transform: rotate(-1deg);
+    box-shadow: 0 2px 0 #dfe8f7, 0 30px 70px rgba(0,0,0,.55);
+    transition: box-shadow .3s;
+  }
+  .paper::before { content: ""; position: absolute; left: 46px; top: 0; bottom: 0; width: 2px; background: var(--margin); }
+  .paper:focus-within { box-shadow: 0 2px 0 #dfe8f7, 0 30px 70px rgba(0,0,0,.55), 0 0 60px rgba(255,217,138,.35); }
+  .paper.sent {
+    transform: scale(.3) rotate(0deg); opacity: 0; pointer-events: none;
+    transition: transform .7s ease-in, opacity .6s ease-in;
+  }
+  .lines {
+    font-family: "Marck Script", "Segoe Script", cursive; font-size: 25px; line-height: var(--line); color: var(--ink);
+    background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line));
+  }
+  .greet { height: var(--line); margin: 0; font-size: 27px; }
+  textarea, input {
+    display: block; width: 100%; border: 0; outline: 0; background: transparent;
+    padding: 0; margin: 0; font: inherit; line-height: var(--line); color: inherit; resize: none;
+  }
+  textarea { min-height: calc(var(--line) * 9); overflow: hidden; }
+  input { height: var(--line); text-align: right; }
+  input:-webkit-autofill { transition: background-color 600000s 0s, color 600000s 0s; -webkit-text-fill-color: var(--ink); }
+  ::placeholder { color: rgba(29,42,85,.35); }
+  .status {
+    position: absolute; left: 64px; right: 150px; bottom: 22px; margin: 0;
+    font: 19px/1.2 "Marck Script", cursive; color: var(--wax);
+  }
+
+  .seal {
+    position: absolute; right: 26px; bottom: -36px; width: 112px; height: 112px; border: 0; padding: 0; cursor: pointer;
+    border-radius: 52% 48% 50% 50% / 50% 52% 48% 50%;
+    background: radial-gradient(circle at 35% 30%, #e0485a 0, var(--wax) 40%, var(--wax-dark) 100%);
+    color: #ffe3e6; font: 17px/1 "Marck Script", cursive; white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(0,0,0,.45), inset 0 -6px 10px rgba(0,0,0,.3), inset 0 3px 6px rgba(255,255,255,.25);
+    transition: transform .18s, box-shadow .18s, filter .2s;
+  }
+  .seal::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; border: 2px dashed rgba(255,227,230,.45); }
+  .seal span { position: relative; text-shadow: 0 -1px 0 rgba(0,0,0,.4); }
+  .seal:hover { transform: rotate(-6deg) scale(1.06); }
+  .seal:active { transform: scale(.92); }
+  .seal:focus-visible { outline: 3px solid var(--glow); outline-offset: 4px; }
+  .seal:disabled { filter: grayscale(.5) brightness(.85); cursor: default; }
+
+  /* ---------- envelope ---------- */
+  #scene { position: fixed; inset: 0; display: none; place-items: center; z-index: 3; pointer-events: none; perspective: 1000px; }
+  #scene.go { display: grid; }
+  .env {
+    position: relative; width: min(78vw, 320px); aspect-ratio: 3 / 2; opacity: 0;
+    filter: drop-shadow(0 20px 30px rgba(0,0,0,.5));
+  }
+  .go .env { animation: envIn .5s ease-out forwards, envFly 1.5s cubic-bezier(.5,0,.9,.4) 3.3s forwards; }
+  .env > * { position: absolute; }
+  .env-back { inset: 0; background: #b9c9ee; border-radius: 6px; }
+  .env-letter {
+    left: 7%; right: 7%; top: 6%; height: 86%; z-index: 2; border-radius: 3px; transform: translateY(-95%);
+    background: repeating-linear-gradient(to bottom, var(--paper) 0 13px, var(--rule) 13px 14px);
+  }
+  .go .env-letter { animation: slide .9s cubic-bezier(.3,.7,.3,1) .6s forwards; }
+  .env-front {
+    inset: 0; z-index: 3; border-radius: 6px; background: linear-gradient(160deg, #e4ecff, #cbd8f6);
+    clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  }
+  .env-flap {
+    left: 0; top: 0; width: 100%; height: 56%; z-index: 1; transform-origin: 50% 0; transform: rotateX(180deg);
+    background: linear-gradient(#eef3ff, #bccaf0); clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .go .env-flap { animation: close .8s ease-in-out 1.7s forwards; }
+  .env-seal {
+    left: 50%; top: 56%; width: 15%; aspect-ratio: 1; z-index: 5; border-radius: 50%; opacity: 0;
+    display: grid; place-items: center; color: #ffe3e6; font: 20px/1 "Marck Script", cursive;
+    background: radial-gradient(circle at 35% 30%, #e0485a, var(--wax) 45%, var(--wax-dark));
+    box-shadow: 0 4px 8px rgba(0,0,0,.4); transform: translate(-50%, -50%);
+  }
+  .go .env-seal { animation: stamp .35s ease-out 2.6s forwards; }
+  @keyframes envIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  @keyframes slide { to { transform: none; } }
+  @keyframes close {
+    0% { transform: rotateX(180deg); z-index: 1; }
+    49% { transform: rotateX(95deg); z-index: 1; }
+    50% { transform: rotateX(90deg); z-index: 4; }
+    100% { transform: rotateX(0); z-index: 4; }
+  }
+  @keyframes stamp { from { opacity: 0; transform: translate(-50%, -50%) scale(2.3); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  @keyframes envFly {
+    0% { transform: none; opacity: 1; }
+    18% { transform: translateY(10px) scale(.97); opacity: 1; }
+    100% { transform: translate(55vw, -95vh) rotate(24deg) scale(.4); opacity: 1; }
+  }
+  .sp {
+    position: fixed; width: 6px; height: 6px; border-radius: 50%; z-index: 4; pointer-events: none;
+    background: var(--glow); box-shadow: 0 0 10px 3px rgba(255,217,138,.7); animation: spk 1.1s ease-out forwards;
+  }
+  @keyframes spk { to { opacity: 0; transform: translateY(24px) scale(.2); } }
+
+  #done { position: fixed; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 20px; }
+  #done.show { display: flex; animation: appear 1.2s ease-out both; }
+  #done h2 { margin: 0; font: 46px/1.1 "Marck Script", cursive; color: var(--glow); text-shadow: 0 0 30px rgba(255,217,138,.5); }
+  #done p { margin: 0; font-style: italic; font-size: 18px; color: #c9d4ff; }
+  @keyframes appear { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 420px) {
+    .paper { padding: 24px 16px 78px 46px; }
+    .paper::before { left: 32px; }
+    .lines { font-size: 22px; } .greet { font-size: 24px; }
+    .status { left: 46px; right: 130px; font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora { animation: none; }
+    .paper.sent { transition: none; }
+    #done.show { animation: none; }
+  }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🎅 Лист до Святого Миколая</h1>
-    <p>Напиши, про що мрієш цього року ✨</p>
-    <textarea id="msg" placeholder="Дорогий Святий Миколаю…"></textarea>
-    <button id="btn">Надіслати</button>
-    <div id="status"></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="moon" aria-hidden="true"></div>
+
+  <svg class="land" viewBox="0 0 1440 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs>
+      <symbol id="pine" viewBox="0 0 60 120">
+        <polygon points="30,0 48,38 38,38 54,72 41,72 60,108 0,108 19,72 6,72 22,38 12,38" fill="currentColor"/>
+        <rect x="26" y="106" width="8" height="14" fill="currentColor"/>
+      </symbol>
+      <radialGradient id="wg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path d="M0 250 C200 190 380 230 560 215 S900 170 1100 205 S1340 190 1440 215 L1440 420 L0 420Z" fill="#343c7c"/>
+    <path d="M0 300 C240 250 420 300 700 275 S1100 240 1440 285 L1440 420 L0 420Z" fill="#262c63"/>
+    <g style="color:#161c4f">
+      <use href="#pine" x="60" y="215" width="40" height="80"/><use href="#pine" x="110" y="228" width="30" height="62"/>
+      <use href="#pine" x="300" y="232" width="34" height="68"/><use href="#pine" x="880" y="196" width="32" height="64"/>
+      <use href="#pine" x="1240" y="206" width="38" height="76"/><use href="#pine" x="1290" y="222" width="28" height="56"/>
+    </g>
+    <!-- cottage -->
+    <circle cx="1139" cy="243" r="34" fill="url(#wg)"/><circle cx="1171" cy="243" r="34" fill="url(#wg)"/>
+    <rect x="1176" y="198" width="9" height="24" fill="#10153d"/>
+    <rect x="1120" y="222" width="70" height="42" fill="#12183f"/>
+    <polygon points="1110,224 1155,194 1200,224" fill="#0c1136"/>
+    <polygon points="1110,224 1155,194 1200,224 1194,224 1155,200 1116,224" fill="#dfe8ff"/>
+    <rect x="1132" y="236" width="14" height="15" fill="#ffd98a"/><rect x="1164" y="236" width="14" height="15" fill="#ffd98a"/>
+    <path d="M0 362 C300 322 600 372 900 346 S1250 332 1440 356 L1440 420 L0 420Z" fill="#5f71b4"/>
+    <g style="color:#0d1233">
+      <use href="#pine" x="20" y="285" width="56" height="112"/><use href="#pine" x="84" y="310" width="40" height="80"/>
+      <use href="#pine" x="1330" y="282" width="60" height="120"/><use href="#pine" x="1392" y="306" width="44" height="88"/>
+    </g>
+  </svg>
+
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <main>
+    <p class="hint">Напиши, про що мрієш цього року</p>
+
+    <div class="paper" id="paper">
+      <div class="lines">
+        <p class="greet">Дорогий Святий Миколаю,</p>
+        <textarea id="msg" maxlength="2800" aria-label="Текст листа" placeholder="цього року я мрію про…"></textarea>
+        <input id="name" autocomplete="off" maxlength="60" aria-label="Підпис" placeholder="твоє ім’я">
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <button class="seal" id="btn" type="button"><span>Надіслати</span></button>
+    </div>
+  </main>
+
+  <div id="scene" aria-hidden="true">
+    <div class="env">
+      <div class="env-back"></div>
+      <div class="env-letter"></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="env-seal">М</div>
+    </div>
   </div>
 
+  <section id="done">
+    <h2 id="doneTitle">Лист летить до Миколая</h2>
+    <p id="doneText">Тепер лишилось почекати до ранку</p>
+  </section>
+
 <script>
-  const WORKER_URL = "https://red-king-3aa7.arturzenc2.workers.dev/";
+  const WORKER_URL = "https://red-king-3aa7.arturzenc2.workers.dev";
 
-  const btn = document.getElementById("btn");
-  const status = document.getElementById("status");
+  const $ = id => document.getElementById(id);
+  const msg = $("msg"), nameEl = $("name"), btn = $("btn"), status = $("status"),
+        paper = $("paper"), scene = $("scene"), done = $("done");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  btn.onclick = async () => {
-    const text = document.getElementById("msg").value.trim();
-    if (!text) { status.textContent = "Спершу напиши лист 🙂"; return; }
+  const LINE = 36, MIN_LINES = 9;
+  function grow() {
+    msg.style.height = "auto";
+    msg.style.height = Math.max(MIN_LINES, Math.ceil(msg.scrollHeight / LINE)) * LINE + "px";
+  }
+  msg.addEventListener("input", grow);
+  grow();
+
+  function showDone() { done.classList.add("show"); }
+  function hidePaper() { document.body.classList.add("sent-state"); paper.classList.add("sent"); }
+
+  function alreadySent() {
+    hidePaper();
+    $("doneTitle").textContent = "Лист уже в дорозі";
+    $("doneText").textContent = "З цього пристрою Миколаю вже написали";
+    setTimeout(showDone, 500);
+  }
+
+  function sparkles() {
+    const el = document.querySelector(".env");
+    let n = 0;
+    const t = setInterval(() => {
+      const b = el.getBoundingClientRect(), s = document.createElement("i");
+      s.className = "sp";
+      s.style.left = (b.left + b.width / 2 + (Math.random() - .5) * b.width * .6) + "px";
+      s.style.top = (b.top + b.height / 2 + (Math.random() - .5) * b.height * .6) + "px";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1100);
+      if (++n > 26) clearInterval(t);
+    }, 55);
+  }
+
+  function playSend() {
+    hidePaper();
+    if (reduced) { setTimeout(showDone, 400); return; }
+    setTimeout(() => scene.classList.add("go"), 500);
+    setTimeout(sparkles, 3300);
+    setTimeout(showDone, 4500);
+  }
+
+  btn.addEventListener("click", async () => {
+    const letter = msg.value.trim();
+    if (!letter) { status.textContent = "Спершу напиши лист"; msg.focus(); return; }
+    const from = nameEl.value.trim();
+    const text = (from ? "Від: " + from + "\n\n" : "") + letter;
+
     btn.disabled = true;
-    status.textContent = "Відправляю…";
+    status.textContent = "Запечатую…";
     try {
       const r = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text })
       });
+      if (r.status === 429) { alreadySent(); return; }
       if (!r.ok) throw new Error();
-      status.textContent = "Лист відправлено! Миколай прочитає 🎁";
-      document.getElementById("msg").value = "";
+      status.textContent = "";
+      playSend();
     } catch (e) {
-      status.textContent = "Щось пішло не так, спробуй ще раз 😢";
+      status.textContent = "Не вийшло, спробуй ще раз";
+      btn.disabled = false;
     }
-    btn.disabled = false;
-  };
+  });
+
+  // stars + snow
+  (function () {
+    const c = $("snow"), ctx = c.getContext("2d");
+    let w, h, flakes = [], stars = [];
+    function resize() {
+      w = c.width = innerWidth; h = c.height = innerHeight;
+      stars = Array.from({ length: Math.floor(w / 12) }, () => ({
+        x: Math.random() * w, y: Math.random() * h * .65, r: Math.random() * 1.2 + .3, p: Math.random() * 6.28
+      }));
+      flakes = Array.from({ length: Math.min(150, Math.floor(w / 8)) }, () => {
+        const r = Math.random() * 2.4 + .6;
+        return { x: Math.random() * w, y: Math.random() * h, r, v: r * .32 + .2, s: Math.random() * 6.28 };
+      });
+    }
+    function draw(t) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#fff";
+      for (const s of stars) {
+        ctx.globalAlpha = reduced ? .7 : .35 + .5 * Math.abs(Math.sin(t / 1400 + s.p));
+        ctx.fillRect(s.x, s.y, s.r, s.r);
+      }
+      for (const f of flakes) {
+        ctx.globalAlpha = Math.min(.95, f.r / 2.2);
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
+        if (!reduced) {
+          f.y += f.v; f.s += .01; f.x += Math.sin(f.s) * .35;
+          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        }
+      }
+      if (!reduced) requestAnimationFrame(draw);
+    }
+    addEventListener("resize", () => { resize(); if (reduced) draw(0); });
+    resize(); requestAnimationFrame(draw);
+  })();
 </script>
 </body>
 </html>
