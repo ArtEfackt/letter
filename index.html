@@ -66,7 +66,7 @@
     font-family: "Marck Script", "Segoe Script", cursive; font-size: 25px; line-height: var(--line); color: var(--ink);
     background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line));
   }
-  .greet { height: var(--line); margin: 0; font-size: 27px; }
+  .greet { height: var(--line); margin: 0; font-size: clamp(18px, 5.8vw, 27px); white-space: nowrap; }
   textarea, input {
     display: block; width: 100%; border: 0; outline: 0; background: transparent;
     padding: 0; margin: 0; font: inherit; line-height: var(--line); color: inherit; resize: none;
@@ -155,7 +155,7 @@
   @media (max-width: 420px) {
     .paper { padding: 24px 16px 78px 46px; }
     .paper::before { left: 32px; }
-    .lines { font-size: 22px; } .greet { font-size: 24px; }
+    .lines { font-size: 22px; }
     .status { left: 46px; right: 130px; font-size: 17px; }
   }
   @media (prefers-reduced-motion: reduce) {
